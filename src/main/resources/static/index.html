@@ -52,9 +52,10 @@
         }
         input:focus, select:focus { border-color: var(--primary); background: #fff; }
 
-        button {
+        button, .btn-link {
             border: none; border-radius: 9px; padding: 10px 14px; font-size: 13.5px; font-weight: 600;
             cursor: pointer; font-family: inherit; transition: background .12s, transform .06s;
+            text-decoration: none; display: inline-block; text-align: center;
         }
         button:active { transform: scale(.98); }
         button:disabled { opacity: .4; cursor: not-allowed; }
@@ -68,11 +69,8 @@
         .btn-danger:hover { background: #fee2e2; }
         .btn-full { width: 100%; margin-top: 14px; }
         .btn-sm { padding: 6px 10px; font-size: 12.5px; }
-        .btn-ghost { background: transparent; color: var(--primary); width: 100%; margin-top: 6px; }
 
         .msg { font-size: 13px; margin-top: 8px; min-height: 16px; }
-        .msg.error { color: #e11d48; }
-        .msg.success { color: #16a34a; }
 
         /* ===== Bo loc ===== */
         .filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
@@ -111,6 +109,11 @@
         .cart-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; padding-top: 12px; border-top: 1.5px dashed var(--border); font-size: 13.5px; color: var(--muted); }
         .cart-total b { color: var(--text); font-size: 17px; }
 
+        /* ===== Loi moi dang nhap (khach) ===== */
+        .login-prompt { text-align: center; padding: 26px 18px; }
+        .login-prompt .icon { font-size: 34px; }
+        .login-prompt p { color: var(--muted); font-size: 13.5px; margin: 10px 0 4px; }
+
         /* ===== Don hang ===== */
         #orderList { max-height: 300px; overflow-y: auto; }
         .order { border: 1px solid #eef2f7; border-radius: 10px; padding: 11px 12px; margin-bottom: 9px; }
@@ -145,6 +148,7 @@
     <div class="nav-inner">
         <div class="brand">🛒 Mini Shop</div>
         <div class="nav-right">
+            <a id="loginLink" class="btn-link btn-primary btn-sm" href="/login.html">Đăng nhập</a>
             <span id="navWho" class="who hidden">👋 <b id="currentUser"></b> <span id="roleBadge" class="badge user">USER</span></span>
             <button id="adminToggle" class="btn-outline btn-sm hidden" onclick="toggleAdmin()">🔧 Quản trị</button>
             <button id="logoutBtn" class="btn-gray btn-sm hidden" onclick="logout()">Đăng xuất</button>
@@ -202,16 +206,11 @@
         </main>
 
         <aside>
-            <!-- Chua dang nhap: form auth -->
-            <div id="authCard" class="card">
-                <h2 id="authTitle">🔐 Đăng nhập</h2>
-                <label>Tên đăng nhập</label>
-                <input id="username" placeholder="vd: hieu">
-                <label>Mật khẩu</label>
-                <input id="password" type="password" placeholder="Tối thiểu 6 ký tự">
-                <button id="authBtn" class="btn-primary btn-full" onclick="submitAuth()">Đăng nhập</button>
-                <button class="btn-ghost" onclick="toggleAuthMode()"><span id="toggleText">Chưa có tài khoản? Đăng ký</span></button>
-                <div id="authMsg" class="msg" style="text-align:center"></div>
+            <!-- Khach chua dang nhap: loi moi -->
+            <div id="loginPrompt" class="card login-prompt">
+                <div class="icon">🛍️</div>
+                <p>Đăng nhập để thêm sản phẩm vào giỏ và đặt hàng nhé!</p>
+                <a class="btn-link btn-primary btn-full" href="/login.html">Đăng nhập / Đăng ký</a>
             </div>
 
             <!-- Da dang nhap: gio hang + don hang -->
@@ -236,13 +235,12 @@
     let token = localStorage.getItem('token');
     let role = localStorage.getItem('role');
     let username = localStorage.getItem('username');
-    let isRegisterMode = false;
     let page = 0, totalPages = 1;
 
     const fmt = n => Number(n).toLocaleString('vi-VN') + ' ₫';
     const authHeader = () => token ? { 'Authorization': 'Bearer ' + token } : {};
 
-    // ===== Toast: thong bao noi goc man hinh =====
+    // ===== Toast =====
     let toastTimer;
     function toast(text, isError) {
         const el = document.getElementById('toast');
@@ -252,43 +250,10 @@
         toastTimer = setTimeout(() => el.className = '', 2600);
     }
 
-    // ===== Auth =====
-    function toggleAuthMode() {
-        isRegisterMode = !isRegisterMode;
-        document.getElementById('authTitle').innerText = isRegisterMode ? '✨ Đăng ký' : '🔐 Đăng nhập';
-        document.getElementById('authBtn').innerText = isRegisterMode ? 'Đăng ký' : 'Đăng nhập';
-        document.getElementById('toggleText').innerText = isRegisterMode ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký';
-        showMsg('authMsg', '');
-    }
-
-    async function submitAuth() {
-        const u = document.getElementById('username').value.trim();
-        const p = document.getElementById('password').value;
-        if (!u || !p) { showMsg('authMsg', 'Nhập đủ thông tin nhé', 'error'); return; }
-        try {
-            const res = await fetch(isRegisterMode ? '/api/auth/register' : '/api/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username: u, password: p })
-            });
-            const data = await res.json();
-            if (!res.ok) {
-                showMsg('authMsg', data.message || (data.errors ? Object.values(data.errors)[0] : 'Có lỗi'), 'error');
-                return;
-            }
-            token = data.token; role = data.role; username = u;
-            localStorage.setItem('token', token);
-            localStorage.setItem('role', role);
-            localStorage.setItem('username', username);
-            enterShop();
-            toast('Xin chào ' + u + '! 👋');
-        } catch { showMsg('authMsg', 'Không kết nối được server', 'error'); }
-    }
-
-    function logout() { localStorage.clear(); location.reload(); }
-
+    // ===== Trang thai dang nhap =====
     function enterShop() {
-        document.getElementById('authCard').classList.add('hidden');
+        document.getElementById('loginLink').classList.add('hidden');
+        document.getElementById('loginPrompt').classList.add('hidden');
         document.getElementById('cartCard').classList.remove('hidden');
         document.getElementById('orderCard').classList.remove('hidden');
         document.getElementById('navWho').classList.remove('hidden');
@@ -298,7 +263,12 @@
         badge.innerText = role;
         badge.className = 'badge ' + (role === 'ADMIN' ? 'admin' : 'user');
         if (role === 'ADMIN') document.getElementById('adminToggle').classList.remove('hidden');
-        loadCart(); loadOrders(); loadProducts();   // tai lai de admin thay nut xoa
+        loadCart(); loadOrders();
+    }
+
+    function logout() {
+        localStorage.clear();
+        location.href = '/login.html';
     }
 
     function toggleAdmin() {
@@ -354,7 +324,11 @@
 
     // ===== Gio hang =====
     async function addToCart(productId) {
-        if (!token) { toast('Bạn cần đăng nhập để mua hàng nhé!', true); return; }
+        if (!token) {
+            toast('Bạn cần đăng nhập để mua hàng — đang chuyển trang...', true);
+            setTimeout(() => location.href = '/login.html', 900);
+            return;
+        }
         const res = await fetch('/api/cart', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ...authHeader() },
@@ -487,11 +461,6 @@
     }
 
     // ===== Phu tro =====
-    function showMsg(id, text, type) {
-        const el = document.getElementById(id);
-        el.innerText = text;
-        el.className = 'msg' + (type ? ' ' + type : '');
-    }
     function esc(s) {
         return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
@@ -500,7 +469,6 @@
     loadCategories();
     loadProducts();
     if (token && username) enterShop();
-    document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') submitAuth(); });
 </script>
 </body>
 </html>
