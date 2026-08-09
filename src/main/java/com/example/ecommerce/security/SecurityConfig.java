@@ -31,7 +31,7 @@ public class SecurityConfig {
                         // Swagger: cong khai
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         // Giao dien web tinh: cong khai
-                        .requestMatchers("/", "/index.html", "/login.html", "/favicon.ico").permitAll()
+                        .requestMatchers("/", "/index.html", "/login.html", "/detail.html", "/favicon.ico").permitAll()
                         // XEM san pham & danh muc: cong khai (khach vang lai xem duoc)
                         .requestMatchers(HttpMethod.GET, "/api/products/**", "/api/categories/**").permitAll()
                         // THEM/SUA/XOA san pham & danh muc: chi ADMIN
@@ -41,6 +41,7 @@ public class SecurityConfig {
                 )
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+        http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

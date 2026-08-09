@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mini Shop</title>
+    <title>Mini Shop - Cửa hàng công nghệ</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         :root {
@@ -13,279 +13,247 @@
             --muted: #64748b;
             --border: #e2e8f0;
             --bg: #f1f5f9;
+            --white: #ffffff;
         }
         body { font-family: 'Segoe UI', system-ui, Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
 
-        /* ===== Navbar ===== */
-        nav {
-            position: sticky; top: 0; z-index: 50;
-            background: #fff; box-shadow: 0 1px 8px rgba(15, 23, 42, .08);
-        }
-        .nav-inner {
-            max-width: 1080px; margin: 0 auto; padding: 12px 20px;
-            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-        }
-        .brand { font-size: 19px; font-weight: 800; color: var(--primary); }
-        .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .who { font-size: 14px; }
-        .who b { color: var(--primary); }
-        .badge { padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; vertical-align: 1px; }
+        /* ===== Top Bar & Header ===== */
+        .top-bar { background: var(--primary-dark); color: var(--white); font-size: 12.5px; padding: 6px 20px; display: flex; justify-content: space-between; font-weight: 500; }
+        header { background: var(--white); box-shadow: 0 1px 8px rgba(15, 23, 42, .08); position: sticky; top: 0; z-index: 50; }
+        .header-inner { max-width: 1200px; margin: 0 auto; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+        .brand { font-size: 24px; font-weight: 800; color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .search-box { flex: 1; max-width: 500px; display: flex; border: 2px solid var(--primary); border-radius: 9px; overflow: hidden; }
+        .search-box input { flex: 1; border: none; padding: 10px 16px; outline: none; font-size: 14px; background: #f8fafc; }
+        .search-box button { background: var(--primary); color: var(--white); border: none; padding: 0 24px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .search-box button:hover { background: var(--primary-dark); }
+        .header-actions { display: flex; align-items: center; gap: 24px; }
+        .action-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text); text-decoration: none; cursor: pointer; font-size: 13px; font-weight: 600; background: none; border: none; }
+        .action-btn:hover { color: var(--primary); }
+        .action-icon { font-size: 22px; position: relative; }
+        .cart-badge { position: absolute; top: -6px; right: -10px; background: #ef4444; color: white; font-size: 11px; padding: 2px 6px; border-radius: 10px; font-weight: bold; }
+        .user-info { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+        .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
         .badge.admin { background: #fef3c7; color: #b45309; }
         .badge.user { background: #e0e7ff; color: #4338ca; }
-        .badge.status { background: #e0f2fe; color: #0369a1; }
+        .logout-text { color: var(--muted); font-size: 12.5px; cursor: pointer; font-weight: 500; }
+        .logout-text:hover { color: var(--primary); text-decoration: underline; }
 
-        /* ===== Layout ===== */
-        .wrap { max-width: 1080px; margin: 0 auto; padding: 20px; }
-        .layout { display: grid; grid-template-columns: 1fr 330px; gap: 18px; align-items: start; }
-        @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } aside { position: static !important; } }
-        aside { position: sticky; top: 74px; display: flex; flex-direction: column; gap: 16px; }
+        /* ===== Layout & Sidebar ===== */
+        .wrap { max-width: 1200px; margin: 24px auto; padding: 0 20px; display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start; }
+        @media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } .sidebar { display: none; } }
+        .sidebar { background: var(--white); border-radius: 14px; padding: 16px 0; box-shadow: 0 1px 4px rgba(15, 23, 42, .06); position: sticky; top: 90px; }
+        .sidebar h3 { font-size: 15px; font-weight: 800; padding: 0 20px 12px; border-bottom: 1px solid var(--border); margin-bottom: 8px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px;}
+        .cat-list { list-style: none; }
+        .cat-item { padding: 10px 20px; font-size: 14px; cursor: pointer; transition: 0.2s; color: var(--text); font-weight: 500; }
+        .cat-item:hover, .cat-item.active { color: var(--primary); font-weight: 700; background: #eef2ff; border-right: 3px solid var(--primary); }
 
-        .card { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 1px 4px rgba(15, 23, 42, .06); }
-        h2 { font-size: 15.5px; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+        /* ===== Main Content & Grid ===== */
+        .toolbar { display: flex; justify-content: space-between; align-items: center; background: var(--white); padding: 12px 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(15, 23, 42, .06); }
+        .toolbar select { padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 8px; outline: none; cursor: pointer; font-family: inherit; font-size: 13.5px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
 
-        /* ===== Form ===== */
-        label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: .4px; }
-        input, select {
-            width: 100%; padding: 10px 12px; font-size: 14px; font-family: inherit;
-            border: 1.5px solid var(--border); border-radius: 9px; background: #f8fafc; outline: none;
-            transition: border-color .12s;
-        }
-        input:focus, select:focus { border-color: var(--primary); background: #fff; }
+        .product { background: var(--white); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 4px rgba(15, 23, 42, .06); transition: transform .12s, box-shadow .12s, border-color .12s; border: 1.5px solid transparent; }
+        .product:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(15, 23, 42, .1); border-color: #a5b4fc; }
+        .p-img-box { background: var(--bg); height: 180px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 60px; margin-bottom: 8px; cursor: pointer; transition: 0.2s; }
+        .p-img-box:hover { background: #e2e8f0; transform: scale(1.02); }
+        .p-name { font-weight: 700; font-size: 14.5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 40px; cursor: pointer; text-decoration: none; color: var(--text); }
+        .p-name:hover { color: var(--primary); }
 
-        button, .btn-link {
-            border: none; border-radius: 9px; padding: 10px 14px; font-size: 13.5px; font-weight: 600;
-            cursor: pointer; font-family: inherit; transition: background .12s, transform .06s;
-            text-decoration: none; display: inline-block; text-align: center;
-        }
-        button:active { transform: scale(.98); }
-        button:disabled { opacity: .4; cursor: not-allowed; }
-        .btn-primary { background: var(--primary); color: #fff; }
-        .btn-primary:hover { background: var(--primary-dark); }
-        .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
-        .btn-outline:hover { background: #eef2ff; }
-        .btn-gray { background: #f1f5f9; color: #475569; }
-        .btn-gray:hover { background: #e2e8f0; }
-        .btn-danger { background: #fef2f2; color: #ef4444; }
-        .btn-danger:hover { background: #fee2e2; }
-        .btn-full { width: 100%; margin-top: 14px; }
-        .btn-sm { padding: 6px 10px; font-size: 12.5px; }
-
-        .msg { font-size: 13px; margin-top: 8px; min-height: 16px; }
-
-        /* ===== Bo loc ===== */
-        .filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-        @media (max-width: 640px) { .filters { grid-template-columns: 1fr; } }
-        .filters input, .filters select { background: #fff; }
-
-        /* ===== San pham ===== */
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
-        .product {
-            background: #fff; border-radius: 14px; padding: 16px;
-            display: flex; flex-direction: column; gap: 5px;
-            box-shadow: 0 1px 4px rgba(15, 23, 42, .06);
-            transition: transform .12s, box-shadow .12s;
-        }
-        .product:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, .1); }
-        .p-cat { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
-        .p-name { font-weight: 700; font-size: 14.5px; line-height: 1.35; }
-        .p-desc { font-size: 12px; color: #94a3b8; flex: 1; }
-        .p-price { font-size: 16.5px; font-weight: 800; color: var(--primary); margin-top: 4px; }
-        .p-stock { font-size: 11.5px; font-weight: 600; color: #16a34a; }
+        .p-price { font-size: 17px; font-weight: 800; color: var(--primary); margin-top: auto; }
+        .p-stock { font-size: 12px; font-weight: 600; color: #16a34a; }
         .p-stock.low { color: #d97706; }
         .p-stock.out { color: #ef4444; }
-        .p-actions { display: flex; gap: 6px; margin-top: 8px; }
-        .p-actions .btn-primary { flex: 1; }
+        .p-actions button { width: 100%; margin-top: 8px; padding: 10px; border-radius: 9px; font-weight: 600; border: 1.5px solid var(--primary); cursor: pointer; transition: 0.12s; font-family: inherit; }
+        .btn-add-cart { background: var(--white); color: var(--primary); }
+        .btn-add-cart:hover { background: var(--primary); color: var(--white); }
 
-        .pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 18px; font-size: 13px; color: var(--muted); }
+        .pager { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 32px; font-size: 14px; }
+        .pager button { padding: 8px 16px; border: 1.5px solid var(--border); background: var(--white); border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--text); }
+        .pager button:hover:not(:disabled) { background: #f1f5f9; }
 
-        /* ===== Gio hang ===== */
-        .cart-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
-        .cart-row:last-of-type { border-bottom: none; }
+        /* ===== Drawer (Ngăn kéo Giỏ hàng) ===== */
+        .drawer-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 100; opacity: 0; visibility: hidden; transition: 0.3s; }
+        .drawer-overlay.open { opacity: 1; visibility: visible; }
+        .drawer { position: fixed; top: 0; right: -400px; width: 100%; max-width: 400px; height: 100vh; background: var(--white); box-shadow: -4px 0 25px rgba(0,0,0,0.15); z-index: 101; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; }
+        .drawer.open { right: 0; }
+        .drawer-header { padding: 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #f8fafc; }
+        .drawer-header h2 { font-size: 17px; color: var(--text); }
+        .close-btn { font-size: 20px; background: none; border: none; cursor: pointer; color: var(--muted); padding: 4px; border-radius: 6px; }
+        .drawer-body { padding: 20px; overflow-y: auto; flex: 1; }
+        .cart-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px dashed var(--border); }
         .cart-info { flex: 1; min-width: 0; }
-        .cart-name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .cart-price { font-size: 12px; color: var(--muted); }
-        .qty-box { display: flex; align-items: center; gap: 5px; font-size: 13px; }
-        .qty-box button { width: 24px; height: 24px; padding: 0; background: #f1f5f9; border-radius: 6px; font-size: 14px; line-height: 1; }
-        .cart-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; padding-top: 12px; border-top: 1.5px dashed var(--border); font-size: 13.5px; color: var(--muted); }
-        .cart-total b { color: var(--text); font-size: 17px; }
+        .cart-name { font-weight: 600; font-size: 13.5px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cart-price { font-size: 13.5px; color: var(--primary); font-weight: 700; }
+        .qty-box { display: flex; border: 1.5px solid var(--border); border-radius: 8px; overflow: hidden; }
+        .qty-box button { width: 28px; height: 28px; background: #f8fafc; border: none; cursor: pointer; font-weight: 700; color: var(--text); }
+        .qty-box button:hover { background: var(--border); }
+        .qty-box span { width: 32px; display: flex; justify-content: center; align-items: center; font-size: 13.5px; font-weight: 600; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+        .cart-total { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600; padding: 20px; background: var(--white); border-top: 1px solid var(--border); }
+        .btn-checkout { width: calc(100% - 40px); margin: 0 20px 20px; background: var(--primary); color: white; padding: 14px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.12s; }
+        .btn-checkout:hover { background: var(--primary-dark); transform: scale(0.98); }
 
-        /* ===== Loi moi dang nhap (khach) ===== */
-        .login-prompt { text-align: center; padding: 26px 18px; }
-        .login-prompt .icon { font-size: 34px; }
-        .login-prompt p { color: var(--muted); font-size: 13.5px; margin: 10px 0 4px; }
-
-        /* ===== Don hang ===== */
-        #orderList { max-height: 300px; overflow-y: auto; }
-        .order { border: 1px solid #eef2f7; border-radius: 10px; padding: 11px 12px; margin-bottom: 9px; }
-        .order-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
-        .order-head b { color: var(--text); }
-        .order-items { font-size: 12px; color: #475569; margin-top: 5px; }
-        .order-total { text-align: right; font-size: 13px; font-weight: 700; color: var(--primary); margin-top: 4px; }
-
-        /* ===== Admin ===== */
-        .admin-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; }
-        @media (max-width: 640px) { .admin-grid { grid-template-columns: 1fr; } }
-        .row2 { display: flex; gap: 8px; }
-
-        .empty { color: #94a3b8; font-size: 13px; text-align: center; padding: 18px 8px; }
-        .hidden { display: none; }
-
-        /* ===== Toast ===== */
-        #toast {
-            position: fixed; bottom: 22px; right: 22px; z-index: 99;
-            background: var(--text); color: #fff; padding: 12px 18px; border-radius: 10px;
-            font-size: 13.5px; box-shadow: 0 8px 24px rgba(0,0,0,.25);
-            opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s;
-            pointer-events: none; max-width: 320px;
-        }
-        #toast.show { opacity: 1; transform: translateY(0); }
-        #toast.error { background: #dc2626; }
+        /* Toast */
+        #toast { position: fixed; bottom: 30px; right: 30px; background: var(--text); color: white; padding: 14px 24px; border-radius: 10px; opacity: 0; visibility: hidden; transition: 0.3s; z-index: 1000; font-size: 14px; font-weight: 500; }
+        #toast.show { opacity: 1; visibility: visible; transform: translateY(-10px); }
     </style>
 </head>
 <body>
 
-<nav>
-    <div class="nav-inner">
-        <div class="brand">🛒 Mini Shop</div>
-        <div class="nav-right">
-            <a id="loginLink" class="btn-link btn-primary btn-sm" href="/login.html">Đăng nhập</a>
-            <span id="navWho" class="who hidden">👋 <b id="currentUser"></b> <span id="roleBadge" class="badge user">USER</span></span>
-            <button id="adminToggle" class="btn-outline btn-sm hidden" onclick="toggleAdmin()">🔧 Quản trị</button>
-            <button id="logoutBtn" class="btn-gray btn-sm hidden" onclick="logout()">Đăng xuất</button>
+<!-- Top Bar -->
+<div class="top-bar">
+    <div>📞 Hotline: 1900 1234</div>
+    <div>🚚 Giao hàng hỏa tốc trong 2h tại TP.HCM & Hà Nội</div>
+</div>
+
+<!-- Header -->
+<header>
+    <div class="header-inner">
+        <a href="/" class="brand">🛒 Mini Shop</a>
+        <div class="search-box">
+            <input id="fKeyword" type="text" placeholder="Tìm kiếm điện thoại, laptop..." onkeydown="if(event.key==='Enter'){page=0;loadProducts()}">
+            <button onclick="page=0;loadProducts()">Tìm</button>
+        </div>
+        <div class="header-actions">
+            <button class="action-btn" onclick="openDrawer()">
+                <div class="action-icon">🛒 <span id="cartCount" class="cart-badge hidden">0</span></div>
+                <span>Giỏ hàng</span>
+            </button>
+            <div id="userGuest"><a href="/login.html" class="action-btn"><div class="action-icon">👤</div><span>Đăng nhập</span></a></div>
+            <div id="userLogged" class="user-info hidden">
+                <div style="text-align: right;">
+                    <div style="margin-bottom: 4px;">👋 <b id="currentUser"></b> <span id="roleBadge" class="badge"></span></div>
+                    <div class="logout-text" onclick="logout()">Đăng xuất</div>
+                </div>
+            </div>
         </div>
     </div>
-</nav>
+</header>
 
 <div class="wrap">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h3>Danh mục</h3>
+        <ul id="categoryList" class="cat-list"></ul>
+    </aside>
 
-    <!-- ===== Khu quan tri (an/hien bang nut tren navbar) ===== -->
-    <div id="adminCard" class="card hidden" style="margin-bottom:16px">
-        <h2>🔧 Quản trị cửa hàng</h2>
-        <div class="admin-grid">
-            <div>
-                <label>Danh mục mới</label>
-                <input id="newCatName" placeholder="vd: Laptop">
-                <button class="btn-primary btn-full" onclick="createCategory()">+ Thêm danh mục</button>
+    <!-- Main Content -->
+    <main>
+        <div class="toolbar">
+            <span id="pageInfo" style="font-weight: 600; color: var(--muted); font-size: 14px;">Đang tải...</span>
+            <select id="fSort" onchange="page=0;loadProducts()">
+                <option value="id,desc">Mới nhất</option>
+                <option value="price,asc">Giá thấp → cao</option>
+                <option value="price,desc">Giá cao → thấp</option>
+            </select>
+        </div>
+        <div id="productGrid" class="grid"></div>
+        <div class="pager">
+            <button id="prevBtn" onclick="page--;loadProducts()">← Trang trước</button>
+            <button id="nextBtn" onclick="page++;loadProducts()">Trang sau →</button>
+        </div>
+    </main>
+</div>
+
+<!-- Drawer Giỏ hàng -->
+<div id="overlay" class="drawer-overlay" onclick="closeDrawer()"></div>
+<div id="cartDrawer" class="drawer">
+    <div class="drawer-header">
+        <h2>🛒 Giỏ hàng</h2>
+        <button class="close-btn" onclick="closeDrawer()">✕</button>
+    </div>
+    <div id="drawerGuest" class="drawer-body hidden">
+        <div class="empty">
+            <div style="font-size: 46px; margin-bottom: 12px;">🛍️</div>
+            <p>Vui lòng đăng nhập để mua hàng!</p>
+            <a href="/login.html" class="btn-checkout" style="display: block; margin-top: 16px; text-decoration: none; text-align: center;">Đăng nhập</a>
+        </div>
+    </div>
+    <div id="drawerLogged" class="drawer-body hidden" style="display: flex; flex-direction: column; padding: 0;">
+        <div id="cartList" style="padding: 0 20px; flex: 1; overflow-y: auto;"></div>
+        <div style="margin-top: auto;">
+            <div class="cart-total">
+                <span>Tổng cộng:</span>
+                <span id="cartTotal" style="color: var(--text); font-size: 18px;">0 ₫</span>
             </div>
-            <div>
-                <label>Sản phẩm mới</label>
-                <input id="newProdName" placeholder="Tên sản phẩm">
-                <div class="row2" style="margin-top:8px">
-                    <input id="newProdPrice" type="number" placeholder="Giá (VND)">
-                    <input id="newProdStock" type="number" placeholder="Tồn kho">
-                </div>
-                <div class="row2" style="margin-top:8px">
-                    <select id="newProdCat"></select>
-                    <button class="btn-primary" style="white-space:nowrap" onclick="createProduct()">+ Thêm</button>
-                </div>
+            <button class="btn-checkout" onclick="checkout()">Đặt hàng</button>
+            <div style="background: var(--bg); padding: 20px; border-top: 1px solid var(--border);">
+                <h3 style="font-size: 14px; margin-bottom: 12px; color: var(--muted);">📦 ĐƠN HÀNG CỦA TÔI</h3>
+                <div id="orderList" style="max-height: 250px; overflow-y: auto;"></div>
             </div>
         </div>
-        <div id="adminMsg" class="msg"></div>
-    </div>
-
-    <!-- ===== Bo loc ===== -->
-    <div class="filters">
-        <input id="fKeyword" placeholder="🔍 Tìm sản phẩm..." onkeydown="if(event.key==='Enter'){page=0;loadProducts()}">
-        <select id="fCategory" onchange="page=0;loadProducts()"><option value="">Tất cả danh mục</option></select>
-        <select id="fSort" onchange="page=0;loadProducts()">
-            <option value="id,desc">Mới nhất</option>
-            <option value="price,asc">Giá thấp → cao</option>
-            <option value="price,desc">Giá cao → thấp</option>
-        </select>
-    </div>
-
-    <!-- ===== 2 cot: san pham | gio hang ===== -->
-    <div class="layout">
-        <main>
-            <div id="productGrid" class="grid"></div>
-            <div class="pager">
-                <button class="btn-gray btn-sm" id="prevBtn" onclick="page--;loadProducts()">←</button>
-                <span id="pageInfo"></span>
-                <button class="btn-gray btn-sm" id="nextBtn" onclick="page++;loadProducts()">→</button>
-            </div>
-        </main>
-
-        <aside>
-            <!-- Khach chua dang nhap: loi moi -->
-            <div id="loginPrompt" class="card login-prompt">
-                <div class="icon">🛍️</div>
-                <p>Đăng nhập để thêm sản phẩm vào giỏ và đặt hàng nhé!</p>
-                <a class="btn-link btn-primary btn-full" href="/login.html">Đăng nhập / Đăng ký</a>
-            </div>
-
-            <!-- Da dang nhap: gio hang + don hang -->
-            <div id="cartCard" class="card hidden">
-                <h2>🛒 Giỏ hàng</h2>
-                <div id="cartList"></div>
-                <div class="cart-total"><span>Tổng cộng</span><b id="cartTotal">0 ₫</b></div>
-                <button class="btn-primary btn-full" onclick="checkout()">Đặt hàng</button>
-            </div>
-
-            <div id="orderCard" class="card hidden">
-                <h2>📦 Đơn đã đặt</h2>
-                <div id="orderList"></div>
-            </div>
-        </aside>
     </div>
 </div>
 
-<div id="toast"></div>
+<div id="toast">Thông báo</div>
 
 <script>
     let token = localStorage.getItem('token');
     let role = localStorage.getItem('role');
     let username = localStorage.getItem('username');
+
     let page = 0, totalPages = 1;
+    let currentCategoryId = '';
 
     const fmt = n => Number(n).toLocaleString('vi-VN') + ' ₫';
     const authHeader = () => token ? { 'Authorization': 'Bearer ' + token } : {};
 
-    // ===== Toast =====
     let toastTimer;
     function toast(text, isError) {
         const el = document.getElementById('toast');
         el.innerText = text;
         el.className = isError ? 'error show' : 'show';
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.className = '', 2600);
+        toastTimer = setTimeout(() => el.className = '', 3000);
     }
 
-    // ===== Trang thai dang nhap =====
-    function enterShop() {
-        document.getElementById('loginLink').classList.add('hidden');
-        document.getElementById('loginPrompt').classList.add('hidden');
-        document.getElementById('cartCard').classList.remove('hidden');
-        document.getElementById('orderCard').classList.remove('hidden');
-        document.getElementById('navWho').classList.remove('hidden');
-        document.getElementById('logoutBtn').classList.remove('hidden');
-        document.getElementById('currentUser').innerText = username;
-        const badge = document.getElementById('roleBadge');
-        badge.innerText = role;
-        badge.className = 'badge ' + (role === 'ADMIN' ? 'admin' : 'user');
-        if (role === 'ADMIN') document.getElementById('adminToggle').classList.remove('hidden');
-        loadCart(); loadOrders();
+    function initUser() {
+        if (token && username) {
+            document.getElementById('userGuest').classList.add('hidden');
+            document.getElementById('userLogged').classList.remove('hidden');
+            document.getElementById('drawerGuest').classList.add('hidden');
+            document.getElementById('drawerLogged').classList.remove('hidden');
+            document.getElementById('currentUser').innerText = username;
+
+            const badge = document.getElementById('roleBadge');
+            badge.innerText = role;
+            badge.className = 'badge ' + (role === 'ADMIN' ? 'admin' : 'user');
+
+            loadCart(); loadOrders();
+        } else {
+            document.getElementById('drawerGuest').classList.remove('hidden');
+        }
     }
 
-    function logout() {
-        localStorage.clear();
-        location.href = '/login.html';
+    function logout() { localStorage.clear(); location.reload(); }
+
+    function openDrawer() { document.getElementById('overlay').classList.add('open'); document.getElementById('cartDrawer').classList.add('open'); }
+    function closeDrawer() { document.getElementById('overlay').classList.remove('open'); document.getElementById('cartDrawer').classList.remove('open'); }
+
+    async function loadCategories() {
+        const res = await fetch('/api/categories');
+        const categories = await res.json();
+        const list = document.getElementById('categoryList');
+        list.innerHTML = `<li class="cat-item active" id="cat-all" onclick="selectCategory('')">Tất cả sản phẩm</li>` +
+            categories.map(c => `<li class="cat-item" id="cat-${c.id}" onclick="selectCategory(${c.id})">${esc(c.name)}</li>`).join('');
     }
 
-    function toggleAdmin() {
-        document.getElementById('adminCard').classList.toggle('hidden');
+    function selectCategory(id) {
+        currentCategoryId = id;
+        document.querySelectorAll('.cat-item').forEach(el => el.classList.remove('active'));
+        document.getElementById('cat-' + (id || 'all')).classList.add('active');
+        page = 0; loadProducts();
     }
 
-    // ===== San pham =====
     async function loadProducts() {
         const kw = document.getElementById('fKeyword').value.trim();
-        const cat = document.getElementById('fCategory').value;
         const sort = document.getElementById('fSort').value;
-        let url = `/api/products?page=${page}&size=6&sort=${sort}`;
+        let url = `/api/products?page=${page}&size=8&sort=${sort}`;
         if (kw) url += '&keyword=' + encodeURIComponent(kw);
-        if (cat) url += '&categoryId=' + cat;
+        if (currentCategoryId) url += '&categoryId=' + currentCategoryId;
 
         const res = await fetch(url);
         const data = await res.json();
+
         totalPages = data.totalPages || 1;
 
         document.getElementById('pageInfo').innerText = `Trang ${page + 1}/${Math.max(totalPages, 1)} · ${data.totalElements} sản phẩm`;
@@ -294,47 +262,38 @@
 
         const grid = document.getElementById('productGrid');
         if (!data.content || data.content.length === 0) {
-            grid.innerHTML = '<div class="empty" style="grid-column:1/-1">Không tìm thấy sản phẩm nào 🕵️</div>';
+            grid.innerHTML = '<div class="empty" style="grid-column:1/-1;">Không tìm thấy sản phẩm nào 🕵️</div>';
             return;
         }
+
+        // CHÚ Ý CHỖ NÀY ĐÃ ĐƯỢC ĐỔI THÀNH window.location.href
         grid.innerHTML = data.content.map(p => `
             <div class="product">
-                <div class="p-cat">${esc(p.category ? p.category.name : '')}</div>
-                <div class="p-name">${esc(p.name)}</div>
-                ${p.description ? `<div class="p-desc">${esc(p.description)}</div>` : '<div class="p-desc"></div>'}
+                <div class="p-img-box" onclick="window.location.href='/detail.html?id=${p.id}'">📱</div>
+                <div class="p-name" title="${esc(p.name)}" onclick="window.location.href='/detail.html?id=${p.id}'">${esc(p.name)}</div>
                 <div class="p-price">${fmt(p.price)}</div>
-                <div class="p-stock ${p.stock === 0 ? 'out' : p.stock <= 3 ? 'low' : ''}">
-                    ${p.stock === 0 ? '✕ Hết hàng' : (p.stock <= 3 ? '⚠ Chỉ còn ' + p.stock : '✓ Còn ' + p.stock)}
+                <div class="p-stock ${p.stock === 0 ? 'out' : p.stock <= 5 ? 'low' : ''}">
+                    ${p.stock === 0 ? '✕ Hết hàng' : (p.stock <= 5 ? '⚠ Chỉ còn ' + p.stock : '✓ Còn hàng')}
                 </div>
                 <div class="p-actions">
-                    <button class="btn-primary btn-sm" onclick="addToCart(${p.id})" ${p.stock === 0 ? 'disabled' : ''}>+ Giỏ hàng</button>
-                    ${role === 'ADMIN' ? `<button class="btn-danger btn-sm" onclick="deleteProduct(${p.id})">🗑</button>` : ''}
+                    <button class="btn-add-cart" onclick="addToCart(${p.id}, 1)" ${p.stock === 0 ? 'disabled' : ''}>+ Thêm giỏ hàng</button>
                 </div>
             </div>
         `).join('');
     }
 
-    async function loadCategories() {
-        const res = await fetch('/api/categories');
-        const categories = await res.json();
-        const opts = categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
-        document.getElementById('fCategory').innerHTML = '<option value="">Tất cả danh mục</option>' + opts;
-        document.getElementById('newProdCat').innerHTML = opts;
-    }
-
-    // ===== Gio hang =====
-    async function addToCart(productId) {
+    async function addToCart(productId, qty) {
         if (!token) {
-            toast('Bạn cần đăng nhập để mua hàng — đang chuyển trang...', true);
-            setTimeout(() => location.href = '/login.html', 900);
+            toast('Vui lòng đăng nhập để mua hàng!', true);
+            setTimeout(() => location.href = '/login.html', 1500);
             return;
         }
         const res = await fetch('/api/cart', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ...authHeader() },
-            body: JSON.stringify({ productId, quantity: 1 })
+            body: JSON.stringify({ productId, quantity: qty })
         });
-        if (res.ok) { loadCart(); toast('Đã thêm vào giỏ ✓'); }
+        if (res.ok) { loadCart(); toast('Đã thêm vào giỏ ✓'); openDrawer(); }
         else { const d = await res.json(); toast(d.message || 'Không thêm được', true); }
     }
 
@@ -342,18 +301,24 @@
         const res = await fetch('/api/cart', { headers: authHeader() });
         if (!res.ok) return;
         const items = await res.json();
+
+        const badge = document.getElementById('cartCount');
+        const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+        badge.innerText = totalItems;
+        if(totalItems > 0) badge.classList.remove('hidden'); else badge.classList.add('hidden');
+
         const list = document.getElementById('cartList');
         let total = 0;
         if (items.length === 0) {
-            list.innerHTML = '<div class="empty">Giỏ trống — chọn sản phẩm bên trái nhé</div>';
+            list.innerHTML = '<div class="empty">Giỏ hàng trống.</div>';
         } else {
             list.innerHTML = items.map(i => {
                 total += i.product.price * i.quantity;
                 return `
                 <div class="cart-row">
                     <div class="cart-info">
-                        <div class="cart-name">${esc(i.product.name)}</div>
-                        <div class="cart-price">${fmt(i.product.price)} × ${i.quantity}</div>
+                        <div class="cart-name" title="${esc(i.product.name)}">${esc(i.product.name)}</div>
+                        <div class="cart-price">${fmt(i.product.price)}</div>
                     </div>
                     <div class="qty-box">
                         <button onclick="updateQty(${i.id}, ${i.quantity - 1})">−</button>
@@ -367,108 +332,41 @@
     }
 
     async function updateQty(itemId, qty) {
-        if (qty < 1) {
-            await fetch('/api/cart/' + itemId, { method: 'DELETE', headers: authHeader() });
-        } else {
-            const res = await fetch('/api/cart/' + itemId, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json', ...authHeader() },
-                body: JSON.stringify({ quantity: qty })
-            });
-            if (!res.ok) { const d = await res.json(); toast(d.message || 'Lỗi', true); }
-        }
+        if (qty < 1) await fetch('/api/cart/' + itemId, { method: 'DELETE', headers: authHeader() });
+        else await fetch('/api/cart/' + itemId, { method: 'PUT', headers: { 'Content-Type': 'application/json', ...authHeader() }, body: JSON.stringify({ quantity: qty }) });
         loadCart();
     }
 
     async function checkout() {
         const res = await fetch('/api/orders', { method: 'POST', headers: authHeader() });
         const data = await res.json();
-        if (res.ok) {
-            toast(`🎉 Đặt hàng thành công! Tổng: ${fmt(data.total)}`);
-            loadCart(); loadOrders(); loadProducts();
-        } else {
-            toast(data.message || 'Đặt hàng thất bại', true);
-        }
+        if (res.ok) { toast(`🎉 Đặt hàng thành công!`); loadCart(); loadOrders(); loadProducts(); }
+        else { toast(data.message || 'Lỗi đặt hàng', true); }
     }
 
-    // ===== Don hang =====
     async function loadOrders() {
         const res = await fetch('/api/orders', { headers: authHeader() });
         if (!res.ok) return;
         const orders = await res.json();
         const list = document.getElementById('orderList');
-        if (orders.length === 0) {
-            list.innerHTML = '<div class="empty">Chưa có đơn nào</div>';
-            return;
-        }
+        if (orders.length === 0) { list.innerHTML = '<div style="font-size:13px; color:#64748b; text-align:center; padding: 20px 0;">Chưa có đơn hàng nào</div>'; return; }
         list.innerHTML = orders.map(o => `
-            <div class="order">
-                <div class="order-head">
-                    <span><b>#${o.id}</b> · ${new Date(o.createdAt).toLocaleDateString('vi-VN')}</span>
-                    <span class="badge status">${o.status}</span>
+            <div style="background:white; padding:12px; border-radius:8px; margin-bottom:10px; border:1px solid #e2e8f0;">
+                <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px;">
+                    <b style="color: var(--text);">Đơn #${o.id}</b>
+                    <span style="color: var(--primary); font-weight:700; background: #eef2ff; padding: 2px 6px; border-radius: 4px;">${o.status}</span>
                 </div>
-                <div class="order-items">
-                    ${o.items.map(it => `<div>${esc(it.productName)} · ${fmt(it.price)} × ${it.quantity}</div>`).join('')}
+                <div style="font-size: 12.5px; color: var(--muted); line-height: 1.5;">
+                    ${o.items.map(it => `<div>• ${esc(it.productName)} <span style="color:var(--text); font-weight:600;">(x${it.quantity})</span></div>`).join('')}
                 </div>
-                <div class="order-total">${fmt(o.total)}</div>
+                <div style="text-align:right; font-weight:800; font-size:14px; margin-top:6px; color: var(--text);">${fmt(o.total)}</div>
             </div>
         `).join('');
     }
 
-    // ===== Admin =====
-    async function createCategory() {
-        const name = document.getElementById('newCatName').value.trim();
-        if (!name) { toast('Nhập tên danh mục', true); return; }
-        const res = await fetch('/api/categories', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', ...authHeader() },
-            body: JSON.stringify({ name })
-        });
-        const d = await res.json();
-        if (res.ok) { toast('Đã thêm danh mục ✓'); document.getElementById('newCatName').value = ''; loadCategories(); }
-        else toast(d.message || 'Lỗi', true);
-    }
+    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
-    async function createProduct() {
-        const body = {
-            name: document.getElementById('newProdName').value.trim(),
-            description: '',
-            price: document.getElementById('newProdPrice').value,
-            stock: document.getElementById('newProdStock').value,
-            categoryId: document.getElementById('newProdCat').value
-        };
-        const res = await fetch('/api/products', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', ...authHeader() },
-            body: JSON.stringify(body)
-        });
-        const d = await res.json();
-        if (res.ok) {
-            toast('Đã thêm sản phẩm ✓');
-            document.getElementById('newProdName').value = '';
-            document.getElementById('newProdPrice').value = '';
-            document.getElementById('newProdStock').value = '';
-            loadProducts();
-        }
-        else toast(d.message || (d.errors ? Object.values(d.errors)[0] : 'Lỗi'), true);
-    }
-
-    async function deleteProduct(id) {
-        if (!confirm('Xóa sản phẩm này?')) return;
-        const res = await fetch('/api/products/' + id, { method: 'DELETE', headers: authHeader() });
-        if (res.ok || res.status === 204) { toast('Đã xóa ✓'); loadProducts(); }
-        else toast('Không xóa được (đã nằm trong giỏ/đơn hàng)', true);
-    }
-
-    // ===== Phu tro =====
-    function esc(s) {
-        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
-    // ===== Khoi dong =====
-    loadCategories();
-    loadProducts();
-    if (token && username) enterShop();
+    initUser(); loadCategories(); loadProducts();
 </script>
 </body>
 </html>
