@@ -38,7 +38,7 @@ class OrderServiceTest {
     void setUp() {
         user = new User();
         user.setId(1L);
-        user.setUsername("khach1");
+        user.setUsername("customer1");
 
         product = new Product();
         product.setId(10L);
@@ -55,34 +55,34 @@ class OrderServiceTest {
     }
 
     @Test
-    void checkout_thanhCong_phaiTruKhoVaXoaGio() {
-        cartItem.setQuantity(2);   // mua 2, kho co 5 -> du hang
+    void checkout_withSufficientStock_deductsStockAndClearsCart() {
+        cartItem.setQuantity(2);
         when(cartItemRepository.findByUserId(1L)).thenReturn(List.of(cartItem));
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
 
         Order order = orderService.checkout();
 
-        assertEquals(3, product.getStock());                          // kho 5 - 2 = 3
-        assertEquals(new BigDecimal("2000.00"), order.getTotal());    // 1000 x 2
+        assertEquals(3, product.getStock());
+        assertEquals(new BigDecimal("2000.00"), order.getTotal());
         assertEquals(1, order.getItems().size());
-        assertEquals("iPhone 15", order.getItems().get(0).getProductName());  // da "chup anh" ten
-        verify(cartItemRepository).deleteByUserId(1L);                 // gio phai duoc xoa
+        assertEquals("iPhone 15", order.getItems().get(0).getProductName());
+        assertEquals(new BigDecimal("1000.00"), order.getItems().get(0).getPrice());
+        verify(cartItemRepository).deleteByUserId(1L);
     }
 
     @Test
-    void checkout_khiKhongDuTonKho_phaiNemLoiVaKhongTaoDon() {
-        cartItem.setQuantity(10);   // mua 10 nhung kho chi co 5
+    void checkout_withInsufficientStock_throwsAndDoesNotPersist() {
+        cartItem.setQuantity(10);
         when(cartItemRepository.findByUserId(1L)).thenReturn(List.of(cartItem));
 
         assertThrows(BadRequestException.class, () -> orderService.checkout());
 
-        // KHONG duoc tao don, KHONG duoc xoa gio khi loi
         verify(orderRepository, never()).save(any());
         verify(cartItemRepository, never()).deleteByUserId(any());
     }
 
     @Test
-    void checkout_gioTrong_phaiNemLoi() {
+    void checkout_withEmptyCart_throwsBadRequest() {
         when(cartItemRepository.findByUserId(1L)).thenReturn(List.of());
 
         assertThrows(BadRequestException.class, () -> orderService.checkout());

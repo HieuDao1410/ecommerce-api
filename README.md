@@ -17,6 +17,7 @@ A backend REST API for a mini online store, built with **Spring Boot**. Supports
 - **Validation & centralized error handling** — consistent JSON errors (400/401/404)
 - **Unit tests** — checkout logic tested with JUnit 5 + Mockito (success, insufficient stock, empty cart)
 - **Swagger UI** for interactive API docs
+- **Responsive Web Storefront** — built-in HTML5/CSS3/JavaScript UI (`index.html`, `detail.html`, `login.html`) consuming the REST API
 
 ## Tech Stack
 
@@ -27,6 +28,7 @@ A backend REST API for a mini online store, built with **Spring Boot**. Supports
 | Security | Spring Security + JWT (jjwt) |
 | Data | Spring Data JPA (Hibernate) |
 | Database | MySQL 8 |
+| Frontend | HTML5, CSS3, Vanilla JavaScript |
 | Docs | springdoc-openapi (Swagger UI) |
 | Testing | JUnit 5, Mockito |
 | Build | Maven |
@@ -53,10 +55,9 @@ cd ecommerce-api
 ```
 The database `ecommerce_db` and an `admin/admin123` account are created automatically on first run. Override credentials with env vars: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`.
 
-### API docs
-```
-http://localhost:8080/swagger-ui.html
-```
+### Web Storefront & API Docs
+- Storefront UI: `http://localhost:8080/`
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
 
 ## API Endpoints
 
